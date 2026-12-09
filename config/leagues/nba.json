@@ -1,0 +1,94 @@
+{
+  "$schema": "./league-rules.schema.json",
+  "league": "nba",
+  "name": "National Basketball Association",
+  "season": 2026,
+  "rulesVersion": "2026-27.1",
+  "sources": [
+    {
+      "url": "https://www.nba.com/standings",
+      "checked": "2026-12-08",
+      "covers": "tiebreakers",
+      "note": "2026-27 'Play-In and Playoff Tie-Break Procedures' (rule L.2.a–c). Verified step by step against the full page text."
+    },
+    {
+      "url": "https://www.nba.com/news/nba-cup-frequently-asked-questions",
+      "checked": "2026-12-07",
+      "covers": "standings",
+      "note": "All NBA Cup games count toward regular-season standings except the Championship."
+    },
+    {
+      "url": null,
+      "checked": "2026-12-07",
+      "covers": "postseason",
+      "note": "UNVERIFIED for 2026-27: Play-In bracket is the format used since 2020-21. The official rulebook PDF could not be fetched."
+    }
+  ],
+
+  "structure": {
+    "conferences": [
+      { "id": "East", "divisions": ["Atlantic", "Central", "Southeast"] },
+      { "id": "West", "divisions": ["Northwest", "Pacific", "Southwest"] }
+    ]
+  },
+
+  "standings": {
+    "rankBy": "winPct",
+    "tieValue": null,
+    "countedGameKinds": ["regular", "cupGroup", "cupKnockout"]
+  },
+
+  "postseason": {
+    "seedsPerConference": 10,
+    "divisionWinnerSeeds": null,
+    "tiers": [
+      { "seeds": [1, 6], "kind": "playoffs", "label": "Playoffs" },
+      { "seeds": [7, 10], "kind": "playIn", "label": "Play-In Tournament" }
+    ],
+    "playIn": {
+      "games": [
+        { "id": "7v8", "home": "seed:7", "away": "seed:8", "winner": "seed:7", "loser": "game:last" },
+        { "id": "9v10", "home": "seed:9", "away": "seed:10", "winner": "game:last", "loser": "eliminated" },
+        { "id": "last", "home": "loser:7v8", "away": "winner:9v10", "winner": "seed:8", "loser": "eliminated" }
+      ]
+    }
+  },
+
+  "tiebreakers": {
+    "breakDivisionTiesFirst": true,
+    "divisionTieOnlyDecidesDivision": true,
+    "postseasonEligible": { "topN": 10, "includeTiedAtCutoff": true },
+    "procedures": {
+      "default": {
+        "appliesTo": "any",
+        "twoTeam": {
+          "steps": [
+            { "type": "winPct", "vs": "tiedTeams", "label": "Head-to-head" },
+            { "type": "divisionWinner", "label": "Division winner" },
+            { "type": "winPct", "vs": "division", "onlyIfSameDivision": true, "label": "Division record (same division only)" },
+            { "type": "winPct", "vs": "conference", "label": "Conference record" },
+            { "type": "winPct", "vs": "postseasonEligibleSameConference", "label": "Record vs postseason-eligible teams, own conference" },
+            { "type": "winPct", "vs": "postseasonEligibleOtherConference", "label": "Record vs postseason-eligible teams, other conference" },
+            { "type": "netPoints", "games": "all", "label": "Point differential" },
+            { "type": "random", "label": "Random drawing" }
+          ]
+        },
+        "multiTeam": {
+          "steps": [
+            { "type": "divisionWinner", "label": "Division winner" },
+            { "type": "winPct", "vs": "tiedTeams", "label": "Record among tied teams" },
+            { "type": "winPct", "vs": "division", "onlyIfSameDivision": true, "label": "Division record (all in same division only)" },
+            { "type": "winPct", "vs": "conference", "label": "Conference record" },
+            { "type": "winPct", "vs": "postseasonEligibleSameConference", "label": "Record vs postseason-eligible teams, own conference" },
+            { "type": "netPoints", "games": "all", "label": "Point differential" },
+            { "type": "random", "label": "Random drawing" }
+          ],
+          "advance": "partitions",
+          "whenTwoRemain": { "procedure": "twoTeam", "restartAtStep": 1 },
+          "whenThreeOrMoreRemain": { "procedure": "multiTeam", "restartAtStep": 1 }
+        }
+      }
+    },
+    "seedingOrder": [{ "seeds": "all", "procedure": "default" }]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "./league-rules.schema.json",
+  "league": "nfl",
+  "name": "National Football League",
+  "season": 2026,
+  "rulesVersion": "2026.1",
+  "sources": [
+    {
+      "url": "https://www.nfl.com/standings/tie-breaking-procedures",
+      "checked": "2026-12-07",
+      "covers": "tiebreakers"
+    },
+    {
+      "url": null,
+      "checked": "2026-12-07",
+      "covers": "postseason",
+      "note": "Not on the tiebreaker page. 7 teams per conference (4 division winners + 3 wild cards, #1 seed bye) is the format in use since 2020; verify each season."
+    }
+  ],
+
+  "structure": {
+    "conferences": [
+      { "id": "AFC", "divisions": ["East", "North", "South", "West"] },
+      { "id": "NFC", "divisions": ["East", "North", "South", "West"] }
+    ]
+  },
+
+  "standings": {
+    "rankBy": "winPct",
+    "tieValue": 0.5,
+    "countedGameKinds": ["regular"]
+  },
+
+  "postseason": {
+    "seedsPerConference": 7,
+    "divisionWinnerSeeds": [1, 4],
+    "tiers": [
+      { "seeds": [1, 1], "kind": "bye", "label": "First-round bye" },
+      { "seeds": [2, 7], "kind": "playoffs", "label": "Wild Card round" }
+    ],
+    "playIn": null
+  },
+
+  "tiebreakers": {
+    "breakDivisionTiesFirst": true,
+    "procedures": {
+      "division": {
+        "appliesTo": "sameDivision",
+        "twoTeam": {
+          "steps": [
+            { "type": "winPct", "vs": "tiedTeams", "label": "Head-to-head" },
+            { "type": "winPct", "vs": "division", "label": "Division record" },
+            { "type": "winPct", "vs": "common", "label": "Common games" },
+            { "type": "winPct", "vs": "conference", "label": "Conference record" },
+            { "type": "strengthOfVictory", "label": "Strength of victory" },
+            { "type": "strengthOfSchedule", "label": "Strength of schedule" },
+            { "type": "pointsRank", "among": "conference", "label": "Combined points rank (conference)" },
+            { "type": "pointsRank", "among": "league", "label": "Combined points rank (league)" },
+            { "type": "netPoints", "games": "common", "label": "Net points, common games" },
+            { "type": "netPoints", "games": "all", "label": "Net points, all games" },
+            { "type": "netTouchdowns", "games": "all", "label": "Net touchdowns", "note": "Needs touchdown data per game; skipped if unavailable." },
+            { "type": "random", "label": "Coin toss" }
+          ]
+        },
+        "multiTeam": {
+          "steps": "sameAsTwoTeam",
+          "advance": "topOnly",
+          "whenTwoRemain": { "procedure": "twoTeam", "restartAtStep": 1 },
+          "whenThreeOrMoreRemain": { "procedure": "multiTeam", "restartAtStep": 1 }
+        }
+      },
+      "wildCard": {
+        "appliesTo": "differentDivisions",
+        "reduceToDivisionLeaders": true,
+        "twoTeam": {
+          "steps": [
+            { "type": "winPct", "vs": "tiedTeams", "label": "Head-to-head" },
+            { "type": "winPct", "vs": "conference", "label": "Conference record" },
+            { "type": "winPct", "vs": "common", "minGames": 4, "label": "Common games (min. 4)" },
+            { "type": "strengthOfVictory", "label": "Strength of victory" },
+            { "type": "strengthOfSchedule", "label": "Strength of schedule" },
+            { "type": "pointsRank", "among": "conference", "label": "Combined points rank (conference)" },
+            { "type": "pointsRank", "among": "league", "label": "Combined points rank (league)" },
+            { "type": "netPoints", "games": "conference", "label": "Net points, conference games" },
+            { "type": "netPoints", "games": "all", "label": "Net points, all games" },
+            { "type": "netTouchdowns", "games": "all", "label": "Net touchdowns", "note": "Needs touchdown data per game; skipped if unavailable." },
+            { "type": "random", "label": "Coin toss" }
+          ]
+        },
+        "multiTeam": {
+          "steps": [
+            { "type": "winPct", "vs": "tiedTeams", "sweepOnly": true, "label": "Head-to-head sweep" },
+            { "type": "winPct", "vs": "conference", "label": "Conference record" },
+            { "type": "winPct", "vs": "common", "minGames": 4, "label": "Common games (min. 4)" },
+            { "type": "strengthOfVictory", "label": "Strength of victory" },
+            { "type": "strengthOfSchedule", "label": "Strength of schedule" },
+            { "type": "pointsRank", "among": "conference", "label": "Combined points rank (conference)" },
+            { "type": "pointsRank", "among": "league", "label": "Combined points rank (league)" },
+            { "type": "netPoints", "games": "conference", "label": "Net points, conference games" },
+            { "type": "netPoints", "games": "all", "label": "Net points, all games" },
+            { "type": "netTouchdowns", "games": "all", "label": "Net touchdowns", "note": "Needs touchdown data per game; skipped if unavailable." },
+            { "type": "random", "label": "Coin toss" }
+          ],
+          "advance": "topOnly",
+          "whenTwoRemain": { "procedure": "twoTeam", "restartAtStep": 1 },
+          "whenThreeOrMoreRemain": { "procedure": "multiTeam", "restartAtStep": 1 }
+        }
+      }
+    },
+    "seedingOrder": [
+      { "seeds": "divisionWinners", "procedure": "wildCard" },
+      { "seeds": "wildCards", "procedure": "wildCard" }
+    ]
+  }
+}
