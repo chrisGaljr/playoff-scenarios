@@ -14,7 +14,10 @@ const saira = Saira_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "Playoff Scenarios",
+  title: {
+    template: "Playoff Scenarios | %s",
+    default: "Playoff Scenarios",
+  },
   description: "Standings calculator and playoff scenario finder",
 };
 

@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { loadLeagueRules } from "@/lib/rules/load";
 import { nflFixture, nflOdds } from "@/lib/nfl/fixture";
 import Calculator from "./calculator";
 import ThemeToggle from "./theme-toggle";
+
+export const metadata: Metadata = {
+  title: "NFL",
+  description: "NFL standings calculator and playoff scenario finder",
+};
 
 export default function Page() {
   return (
