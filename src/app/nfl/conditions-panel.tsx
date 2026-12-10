@@ -6,6 +6,7 @@ import { teams, teamsById } from "@/lib/nfl/teams";
 import type { Game } from "@/lib/nfl/types";
 import type { LeagueRules } from "@/lib/rules/types";
 import type { Goal, GoalResult } from "@/lib/standings/goals";
+import { Select, TeamSelect } from "./select";
 
 const abbr = (id: string | null) => (id ? (teamsById.get(id)?.abbr ?? "?") : "tie");
 const sortedTeams = [...teams].sort((a, b) => a.fullName.localeCompare(b.fullName));
@@ -65,103 +66,113 @@ export default function ConditionsPanel({
   const name = (id: string) => teamsById.get(id)?.name ?? id;
 
   return (
-    <section className="rounded border border-zinc-300 p-3">
-      <h2 className="font-semibold">Is it possible?</h2>
-      <p className="text-zinc-500">
-        Combine conditions, e.g. Packers make the playoffs and Lions miss. Your picks in the game list stay fixed.
+    <section id="scenario" className="card flex flex-col gap-3.5 p-[18px]" aria-label="Is it possible">
+      <div className="flex flex-col gap-2">
+        <div className="eyebrow">Is it possible?</div>
+        <h2 className="sec">Scenario check</h2>
+      </div>
+      <p className="m-0 text-[12.5px] text-[var(--ink2)]">
+        Combine any number of make / miss conditions, e.g. Packers make the playoffs and Lions miss. Your picks stay fixed.
       </p>
 
-      <div className="mt-2 space-y-1">
+      <div className="flex flex-col gap-2">
         {goals.map((g, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <select className="rounded border px-1" value={g.teamId} onChange={(e) => update(i, { teamId: e.target.value })}>
-              {sortedTeams.map((t) => (
-                <option key={t.id} value={t.id}>{t.fullName}</option>
-              ))}
-            </select>
-            <select className="rounded border px-1" value={g.want} onChange={(e) => update(i, { want: e.target.value as Goal["want"] })}>
-              <option value="make">make the playoffs</option>
-              <option value="miss">miss the playoffs</option>
-            </select>
-            <button className="px-1 text-zinc-500 hover:text-black" onClick={() => setGoals(goals.filter((_, k) => k !== i))} aria-label="Remove condition">
-              ×
+          <div key={i} className="flex items-center gap-1.5">
+            <TeamSelect className="min-w-0 flex-1" label="Team" value={g.teamId} onChange={(teamId) => update(i, { teamId })} />
+            <Select
+              className="w-[104px] flex-none"
+              label="Outcome"
+              value={g.want}
+              onChange={(want) => update(i, { want })}
+              options={[
+                { value: "make", label: "Make", tone: "up" },
+                { value: "miss", label: "Miss", tone: "down" },
+              ]}
+            />
+            <button className="ic" onClick={() => setGoals(goals.filter((_, k) => k !== i))} aria-label={`Remove ${name(g.teamId)} condition`}>
+              ✕
             </button>
           </div>
         ))}
+        <button className="btn btn-ghost self-start" onClick={add}>+ Add condition</button>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button className="rounded border px-2" onClick={add}>+ Add condition</button>
-        <button
-          className="rounded bg-zinc-800 px-2 py-0.5 text-white disabled:opacity-50"
-          disabled={progress !== null || !goals.length}
-          onClick={check}
-        >
-          Check if possible
-        </button>
-        {progress !== null && <span className="text-zinc-500">Searching… {Math.round(progress * 100)}%</span>}
-        {stale && progress === null && <span className="text-amber-700">Conditions or picks changed. Check again.</span>}
-      </div>
+      <button className="btn btn-primary w-full" disabled={progress !== null || !goals.length} onClick={check}>
+        {progress !== null ? `Searching… ${Math.round(progress * 100)}%` : "Check if possible"}
+      </button>
+      {stale && progress === null && (
+        <p className="m-0 text-[12.5px] font-semibold text-[var(--hl-ink)]">Conditions or picks changed. Check again.</p>
+      )}
 
       {result && progress === null && (
-        <div className="mt-3">
+        <>
           {result.status === "possible" && (
-            <>
-              <p>
-                <b className="text-green-700">Possible.</b> One scenario:{" "}
+            <div className="flex flex-col gap-2.5 rounded-lg bg-[var(--up-tint)] p-3.5">
+              <div className="flex items-center gap-2 text-[var(--up-ink)]">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 12l5 5L20 6" />
+                </svg>
+                <span className="disp text-xl">Possible</span>
+              </div>
+              <p className="m-0 text-[13px]">
+                One proven path:{" "}
                 {Object.entries(result.seeds).map(([id, seed], k) => (
                   <span key={id}>
-                    {k > 0 && ", "}
-                    {name(id)} finish {seed <= seeds ? `as the ${seed} seed` : `${seed}th in the conference (out)`}
+                    {k > 0 && "; "}
+                    <b>{name(id)}</b> finish {seed <= seeds ? <>as the <b>{seed} seed</b></> : `${seed}th in the conference, out`}
                   </span>
                 ))}
                 .
               </p>
-              <div className="mt-1 flex gap-2">
-                <button
-                  className="rounded border px-2"
-                  onClick={() => onApply(Object.fromEntries(result.picks.map((p) => [p.gameId, p.winnerTeamId])))}
-                >
-                  Apply this scenario to the tables
-                </button>
-                <button className="text-xs underline" onClick={() => setShowAll((s) => !s)}>
-                  {showAll ? "Hide" : "Show"} all {result.picks.length} results
-                </button>
-              </div>
-              <ul className="mt-2 columns-1 text-xs sm:columns-2 lg:columns-3">
+              <ol className="m-0 flex list-none flex-col gap-1 p-0 text-[12.5px] tabular-nums text-[var(--ink2)]">
                 {result.picks
                   .map((p) => ({ p, g: gameById.get(p.gameId)! }))
                   .filter(({ g }) => showAll || goalTeams.has(g.homeTeamId) || goalTeams.has(g.awayTeamId))
                   .sort((a, b) => a.g.week - b.g.week)
                   .map(({ p, g }) => (
                     <li key={p.gameId}>
-                      Wk {g.week}:{" "}
+                      <span className="text-[var(--ink3)]">Wk {g.week}</span> ·{" "}
                       {p.winnerTeamId === null ? (
                         <>{abbr(g.awayTeamId)} tie {abbr(g.homeTeamId)}</>
                       ) : (
                         <>
-                          <b>{abbr(p.winnerTeamId)}</b> beat {abbr(p.winnerTeamId === g.homeTeamId ? g.awayTeamId : g.homeTeamId)}
+                          <b className="text-[var(--ink)]">{abbr(p.winnerTeamId)}</b> beat{" "}
+                          {abbr(p.winnerTeamId === g.homeTeamId ? g.awayTeamId : g.homeTeamId)}
                         </>
                       )}
-                      {p.gameId in picks && <span className="text-zinc-500"> (your pick)</span>}
+                      {p.gameId in picks && <span className="text-[var(--ink3)]"> (your pick)</span>}
                     </li>
                   ))}
-              </ul>
-              {!showAll && <p className="text-xs text-zinc-500">Showing games of the teams in your conditions.</p>}
-            </>
+              </ol>
+              {!showAll && <p className="m-0 text-xs text-[var(--ink3)]">Showing games of the teams in your conditions.</p>}
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  className="btn btn-hl"
+                  onClick={() => onApply(Object.fromEntries(result.picks.map((p) => [p.gameId, p.winnerTeamId])))}
+                >
+                  Apply to tables
+                </button>
+                <button className="lnk text-[12.5px]" onClick={() => setShowAll((s) => !s)}>
+                  {showAll ? "Only my teams' games" : `All ${result.picks.length} results`}
+                </button>
+              </div>
+            </div>
           )}
           {result.status === "impossible" && (
-            <p>
-              <b className="text-red-700">Not possible.</b> {result.reason}
-            </p>
+            <div className="flex flex-col gap-2 rounded-lg bg-[var(--down-tint)] p-3.5">
+              <span className="disp text-xl text-[var(--down-ink)]">Not possible</span>
+              <p className="m-0 text-[13px]">{result.reason}</p>
+            </div>
           )}
           {result.status === "notFound" && (
-            <p>
-              <b className="text-amber-700">No scenario found</b> after {result.tries.toLocaleString()} tries. It&apos;s very likely
-              impossible, but not proven.
-            </p>
+            <div className="flex flex-col gap-2 rounded-lg bg-[var(--hl-tint)] p-3.5">
+              <span className="disp text-xl text-[var(--hl-ink)]">No scenario found</span>
+              <p className="m-0 text-[13px]">
+                Nothing after {result.tries.toLocaleString()} tries. It&apos;s very likely impossible, but not proven.
+              </p>
+            </div>
           )}
-        </div>
+        </>
       )}
     </section>
   );
