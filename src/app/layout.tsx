@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Saira_Condensed } from "next/font/google";
 import "./globals.css";
+import SiteFooter from "@/components/site-footer";
+import SiteHeader from "@/components/site-header";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -15,10 +17,10 @@ const saira = Saira_Condensed({
 
 export const metadata: Metadata = {
   title: {
-    template: "Playoff Scenarios | %s",
-    default: "Playoff Scenarios",
+    template: "%s | Tippelde",
+    default: "Tippelde",
   },
-  description: "Standings calculator and playoff scenario finder",
+  description: "Play-money sports picks, playoff brackets and standings scenarios",
 };
 
 // Applies the saved theme before first paint, so dark mode doesn't flash light.
@@ -30,7 +32,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   );
 }

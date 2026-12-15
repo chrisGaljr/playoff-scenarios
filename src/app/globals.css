@@ -541,6 +541,30 @@ body {
   :root.dark .theme-moon {
     display: none;
   }
+  /* Text inputs for forms (auth, profile, leagues) */
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 15px;
+    transition: border-color 160ms, box-shadow 160ms;
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--accent-ink);
+    box-shadow: 0 0 0 3px var(--navy-tint);
+  }
+  .link {
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 @keyframes pop-in {
