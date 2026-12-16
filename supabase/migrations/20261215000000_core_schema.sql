@@ -573,13 +573,28 @@ left join lateral (
     where season_id = e.season_id and user_id = e.user_id
 ) bp on true;
 
--- League board: filter season_standings by league membership.
+-- League board: season_standings for one league's members. Private leagues
+-- are only visible to their members, like the leagues table itself.
 create view public.league_standings
 with (security_invoker = false)
 as
 select m.league_id, s.*
 from public.league_members m
-join public.season_standings s on s.user_id = m.user_id;
+join public.leagues lg on lg.id = m.league_id
+join public.season_standings s on s.user_id = m.user_id
+where lg.is_public or public.is_league_member(m.league_id);
+
+-- What an invite link shows before you join: enough to decide, nothing more.
+create function public.league_by_invite(p_code text)
+returns table (id uuid, name text, description text, owner_name text, member_count bigint)
+language sql stable security definer set search_path = ''
+as $$
+    select l.id, l.name, l.description, p.display_name,
+           (select count(*) from public.league_members m where m.league_id = l.id)
+    from public.leagues l
+    join public.profiles p on p.id = l.owner_id
+    where l.invite_code = p_code;
+$$;
 
 -- -----------------------------------------------------------------------------
 -- Row-level security
@@ -683,6 +698,7 @@ revoke execute on all functions in schema public from public, anon, authenticate
 grant execute on function public.join_season(text)              to authenticated;
 grant execute on function public.join_league(text, uuid)        to authenticated;
 grant execute on function public.rotate_invite_code(uuid)       to authenticated;
+grant execute on function public.league_by_invite(text)        to anon, authenticated;
 grant execute on function public.american_profit(integer, bigint) to anon, authenticated;
 
 -- Used inside RLS policies, so the calling role needs them.

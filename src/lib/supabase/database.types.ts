@@ -116,6 +116,10 @@ export type Database = {
       join_season: { Args: { p_season: string }; Returns: undefined };
       join_league: { Args: { p_code?: string; p_league?: string }; Returns: string };
       rotate_invite_code: { Args: { p_league: string }; Returns: string };
+      league_by_invite: {
+        Args: { p_code: string };
+        Returns: { id: string; name: string; description: string; owner_name: string; member_count: number }[];
+      };
     };
     Enums: {
       sport: Sport;

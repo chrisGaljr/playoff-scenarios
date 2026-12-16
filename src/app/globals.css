@@ -169,7 +169,8 @@ body {
     border: 1px solid var(--line);
     border-radius: 8px;
   }
-  .seg button {
+  .seg button,
+  .seg a {
     border: 0;
     background: transparent;
     color: var(--ink2);
@@ -184,10 +185,17 @@ body {
     text-transform: uppercase;
     transition: background 160ms, color 160ms;
   }
-  .seg button:hover {
+  .seg a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  .seg button:hover,
+  .seg a:hover {
     color: var(--ink);
   }
-  .seg button[aria-pressed="true"] {
+  .seg button[aria-pressed="true"],
+  .seg a[aria-current="page"] {
     background: var(--primary);
     color: #fff;
   }
@@ -581,6 +589,10 @@ body {
 }
 
 @media (max-width: 720px) {
+  .tab {
+    padding: 0 12px;
+    font-size: 15px;
+  }
   .hdr-title {
     font-size: 22px !important;
   }

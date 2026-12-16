@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { signOut } from "@/app/auth/actions";
-import NavLinks from "./nav-links";
+import NavLinks, { NavLinksView } from "./nav-links";
 import ThemeToggle from "./theme-toggle";
 
 const headerBackground =
@@ -16,7 +16,9 @@ export default function SiteHeader() {
           <span className="disp hdr-title text-[27px] tracking-[.02em]">Tippelde</span>
           <span className="text-[10.5px] font-semibold uppercase tracking-[.18em] text-white/70">Picks · Brackets · Scenarios</span>
         </Link>
-        <NavLinks />
+        <Suspense fallback={<NavLinksView pathname={null} />}>
+          <NavLinks />
+        </Suspense>
         <div className="flex-1" />
         <div className="flex items-center gap-3">
           <Suspense fallback={<span className="h-9 w-24" aria-hidden="true" />}>

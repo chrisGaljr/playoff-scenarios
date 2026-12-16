@@ -22,7 +22,8 @@ const sections = [
   {
     title: "Leagues",
     body: "Invite friends with a link and race them on your own leaderboard.",
-    ready: false,
+    href: "/leagues",
+    ready: true,
   },
 ];
 
