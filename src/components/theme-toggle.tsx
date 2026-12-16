@@ -1,11 +1,14 @@
 "use client";
 
+import { useDictionary } from "@/i18n/client";
+
 /** Switches `.dark` on <html> and remembers it; the icon swaps by CSS, so no hydration mismatch. */
 export default function ThemeToggle() {
+  const t = useDictionary();
   return (
     <button
-      aria-label="Toggle dark mode"
-      title="Toggle dark mode"
+      aria-label={t.header.themeToggle}
+      title={t.header.themeToggle}
       onClick={() => {
         const dark = document.documentElement.classList.toggle("dark");
         try {

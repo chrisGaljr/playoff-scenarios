@@ -1,17 +1,22 @@
-import type { SeasonStanding } from "@/lib/supabase/database.types";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { money } from "@/lib/format";
+import type { SeasonStanding } from "@/lib/supabase/database.types";
 
 /**
  * Season leaderboard. Ranked by net worth (cash plus open stakes), then bracket
  * points. Ties share a rank.
  */
-export default function StandingsTable({ rows, me, caption }: {
+export default function StandingsTable({ rows, me, caption, t, locale }: {
   rows: SeasonStanding[];
   me?: string;
   caption: string;
+  t: Dictionary;
+  locale: Locale;
 }) {
+  const c = t.standings;
   if (rows.length === 0) {
-    return <p className="p-6 text-[14px] text-[var(--ink2)]">Nobody has joined this season yet.</p>;
+    return <p className="p-6 text-[14px] text-[var(--ink2)]">{c.empty}</p>;
   }
 
   const sorted = [...rows].sort(
@@ -30,13 +35,13 @@ export default function StandingsTable({ rows, me, caption }: {
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
-            <th scope="col" className="w-12">#</th>
-            <th scope="col">Player</th>
-            <th scope="col" className="r">Net worth</th>
-            <th scope="col" className="r">Cash</th>
-            <th scope="col" className="r">At risk</th>
-            <th scope="col" className="r">Bets W-L</th>
-            <th scope="col" className="r">Bracket</th>
+            <th scope="col" className="w-12">{c.rank}</th>
+            <th scope="col">{c.player}</th>
+            <th scope="col" className="r">{c.netWorth}</th>
+            <th scope="col" className="r">{c.cash}</th>
+            <th scope="col" className="r">{c.atRisk}</th>
+            <th scope="col" className="r">{c.betsWL}</th>
+            <th scope="col" className="r">{c.bracket}</th>
           </tr>
         </thead>
         <tbody>
@@ -47,13 +52,13 @@ export default function StandingsTable({ rows, me, caption }: {
                 <td className="font-semibold text-[var(--ink2)]">{ranks[i]}</td>
                 <th scope="row" className="font-semibold">
                   {r.display_name}
-                  {mine && <span className="chip chip-navy ml-2">You</span>}
+                  {mine && <span className="chip chip-navy ml-2">{t.common.you}</span>}
                 </th>
-                <td className="r font-semibold">{money(r.net_worth)}</td>
-                <td className="r">{money(r.cash)}</td>
-                <td className="r">{money(r.at_risk)}</td>
+                <td className="r font-semibold">{money(r.net_worth, locale)}</td>
+                <td className="r">{money(r.cash, locale)}</td>
+                <td className="r">{money(r.at_risk, locale)}</td>
                 <td className="r">{r.bets_won}-{r.bets_lost}</td>
-                <td className="r">{money(r.bracket_points)}</td>
+                <td className="r">{money(r.bracket_points, locale)}</td>
               </tr>
             );
           })}

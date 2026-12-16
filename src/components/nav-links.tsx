@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useDictionary, useLocale } from "@/i18n/client";
+import { localePath, splitLocale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 
 // Sections arrive here as they are rebuilt from tippelde (bets and brackets still to come).
-const links = [
-  { href: "/", label: "Home", exact: true },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/leagues", label: "Leagues" },
-  { href: "/nfl", label: "NFL Scenarios" },
+const links: { href: string; label: keyof Dictionary["nav"]; exact?: boolean }[] = [
+  { href: "/", label: "home", exact: true },
+  { href: "/leaderboard", label: "leaderboard" },
+  { href: "/leagues", label: "leagues" },
+  { href: "/nfl", label: "nfl" },
 ];
 
 /** Main nav with the current section highlighted. */
@@ -21,13 +24,17 @@ export default function NavLinks() {
  * prerendered fallback for routes whose path is only known at request time.
  */
 export function NavLinksView({ pathname }: { pathname: string | null }) {
+  const locale = useLocale();
+  const t = useDictionary();
+  const current = pathname === null ? null : splitLocale(pathname).path;
+
   return (
-    <nav aria-label="Main" className="flex gap-1 overflow-x-auto rounded-full bg-black/20 p-1">
+    <nav aria-label={t.nav.label} className="flex gap-1 overflow-x-auto rounded-full bg-black/20 p-1">
       {links.map(({ href, label, exact }) => {
-        const active = pathname !== null && (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+        const active = current !== null && (exact ? current === href : current === href || current.startsWith(`${href}/`));
         return (
-          <Link key={href} className="tab whitespace-nowrap" href={href} aria-current={active ? "page" : undefined}>
-            {label}
+          <Link key={href} className="tab whitespace-nowrap" href={localePath(locale, href)} aria-current={active ? "page" : undefined}>
+            {t.nav[label]}
           </Link>
         );
       })}
