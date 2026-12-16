@@ -1,5 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { localePath } from "@/i18n/config";
+import { getLocale } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = {
@@ -32,14 +34,15 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   };
 });
 
-/** Like getCurrentUser, but sends visitors to the login page and back afterwards. */
+/**
+ * Like getCurrentUser, but sends visitors to the login page and back afterwards.
+ * `returnTo` is an app path ("/profile"); the current language is added.
+ */
 export async function requireUser(returnTo: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(returnTo)}`);
+  if (!user) {
+    const locale = await getLocale();
+    redirect(`${localePath(locale, "/login")}?next=${encodeURIComponent(localePath(locale, returnTo))}`);
+  }
   return user;
-}
-
-/** Only allow same-site relative paths as post-login destinations. */
-export function safeNext(next: unknown, fallback = "/"): string {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }

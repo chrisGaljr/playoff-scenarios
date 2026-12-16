@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { safeNext } from "@/lib/auth";
+import { defaultLocale, localePath, splitLocale } from "@/i18n/config";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -25,7 +26,9 @@ export async function GET(request: NextRequest) {
   }
 
   if (!ok) {
-    return NextResponse.redirect(new URL("/login?error=link", origin));
+    // `next` carries the language prefix of the page the email was requested from.
+    const locale = splitLocale(new URL(next, origin).pathname).locale ?? defaultLocale;
+    return NextResponse.redirect(new URL(`${localePath(locale, "/login")}?error=link`, origin));
   }
   return NextResponse.redirect(new URL(next, origin));
 }
