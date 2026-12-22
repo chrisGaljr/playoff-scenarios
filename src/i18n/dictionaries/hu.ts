@@ -40,6 +40,7 @@ export const hu: Dictionary = {
     leaderboard: "Ranglista",
     leagues: "Ligák",
     nfl: "NFL forgatókönyvek",
+    nba: "NBA-tabló",
   },
 
   footer: {
@@ -436,5 +437,22 @@ export const hu: Dictionary = {
     seed: (n: number) => `${n}. kiemelt`,
     record: (rec: string) => `Alapszakasz: ${rec}`,
     matchup: (away: string, home: string) => `${home} – ${away}`,
+  },
+
+  nbaBracket: {
+    metaTitle: "NBA rájátszás-tabló",
+    metaDescription: "Az NBA rájátszás-tablója kiemelésekkel, párharcokkal és eredményekkel minden körből",
+    eyebrow: "NBA rájátszás",
+    west: "Nyugat",
+    east: "Kelet",
+    rounds: {
+      R1: "Első kör",
+      R2: "Főcsoport-elődöntő",
+      CF: "Főcsoportdöntő",
+      F: "NBA-döntő",
+    },
+    matchup: (a: string, b: string) => `${a} – ${b}`,
+    games: (n: number) => `${n} meccs`,
+    game: (n: number) => `${n}. meccs`,
   },
 };

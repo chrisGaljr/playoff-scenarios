@@ -38,6 +38,7 @@ export const en = {
     leaderboard: "Leaderboard",
     leagues: "Leagues",
     nfl: "NFL Scenarios",
+    nba: "NBA Bracket",
   },
 
   footer: {
@@ -430,6 +431,24 @@ export const en = {
     seed: (n: number) => `Seed ${n}`,
     record: (rec: string) => `${rec} in the regular season`,
     matchup: (away: string, home: string) => `${away} at ${home}`,
+  },
+
+  // The NBA page takes everything else from `bracket`.
+  nbaBracket: {
+    metaTitle: "NBA playoff bracket",
+    metaDescription: "NBA playoff bracket with seeds, matchups and series results for every round",
+    eyebrow: "NBA playoffs",
+    west: "West",
+    east: "East",
+    rounds: {
+      R1: "First Round",
+      R2: "Conf. Semifinals",
+      CF: "Conf. Finals",
+      F: "NBA Finals",
+    },
+    matchup: (a: string, b: string) => `${a} vs ${b}`,
+    games: (n: number) => `${n} games`,
+    game: (n: number) => `Game ${n}`,
   },
 };
 

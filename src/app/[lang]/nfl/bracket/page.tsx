@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import SeasonSelect from "@/components/bracket-season-select";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { seasonLabel } from "@/lib/nfl/bracket";
 import { getBracket, getBracketSeasons } from "@/lib/nfl/get-bracket";
 import NflTabs from "../nfl-tabs";
 import BracketView from "./bracket-view";
-import SeasonSelect from "./season-select";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = (await getDictionary()).bracket;
@@ -59,6 +59,7 @@ async function SeasonBracket({ searchParams }: { searchParams: PageProps<"/[lang
   return (
     <>
       <SeasonSelect
+        path="/nfl/bracket"
         label={t.bracket.season}
         current={String(season)}
         seasons={seasons.map((s) => ({ value: String(s), label: seasonLabel(s) }))}
