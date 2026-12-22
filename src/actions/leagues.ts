@@ -33,6 +33,21 @@ function friendly(message: string | undefined, fallback: string, t: Dictionary):
   return fallback;
 }
 
+/**
+ * Owner actions are authorized by RLS (only the owner can kick, rotate or
+ * delete; the owner can't remove themselves). This check only sends a
+ * signed-out visitor to the login page, and back to the league, instead of
+ * the error page.
+ */
+async function requireUserFor(leagueId: string, formData: FormData) {
+  const locale = await actionLocale(formData);
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect(`${localePath(locale, "/login")}?next=${encodeURIComponent(localePath(locale, `/leagues/${leagueId}`))}`);
+  }
+  return { user, locale };
+}
+
 /** The league list and every league page. */
 function revalidateLeagues() {
   revalidatePath("/[lang]/leagues", "layout");
@@ -110,7 +125,8 @@ export async function leaveLeague(leagueId: string, formData: FormData) {
   redirect(localePath(locale, "/leagues"));
 }
 
-export async function removeMember(leagueId: string, memberId: string) {
+export async function removeMember(leagueId: string, memberId: string, formData: FormData) {
+  await requireUserFor(leagueId, formData);
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("league_members")
@@ -123,7 +139,8 @@ export async function removeMember(leagueId: string, memberId: string) {
   refresh();
 }
 
-export async function rotateInvite(leagueId: string) {
+export async function rotateInvite(leagueId: string, formData: FormData) {
+  await requireUserFor(leagueId, formData);
   const supabase = await createClient();
   const { error } = await supabase.rpc("rotate_invite_code", { p_league: leagueId });
   if (error) throw new Error("Couldn't make a new invite link.");
@@ -132,7 +149,7 @@ export async function rotateInvite(leagueId: string) {
 }
 
 export async function deleteLeague(leagueId: string, formData: FormData) {
-  const locale = await actionLocale(formData);
+  const { locale } = await requireUserFor(leagueId, formData);
   const supabase = await createClient();
   const { data, error } = await supabase.from("leagues").delete().eq("id", leagueId).select("id");
   if (error || !data?.length) throw new Error("Couldn't delete the league. Only the owner can.");
