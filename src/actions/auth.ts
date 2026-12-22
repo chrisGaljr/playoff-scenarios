@@ -10,7 +10,15 @@ import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; message?: string; email?: string };
 
+/**
+ * The site address put in email links. SITE_URL when set (always set it in
+ * production): request headers can be spoofed on some hosts, which would let
+ * someone send a real reset email whose link points at their own site. The
+ * headers are a fallback for local development.
+ */
 async function siteOrigin() {
+  const configured = process.env.SITE_URL;
+  if (configured) return new URL(configured).origin;
   const h = await headers();
   const origin = h.get("origin");
   if (origin) return origin;
