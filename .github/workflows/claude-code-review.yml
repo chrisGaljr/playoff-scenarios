@@ -100,7 +100,7 @@ jobs:
           git checkout -q --detach "refs/remotes/pull/$PR_NUMBER/head"
           git log -1 --oneline
 
-      - name: Set up Node (for tsc / eslint only - no tests or build are run)
+      - name: Set up Node (for typegen / tsc / eslint only - no tests or build are run)
         if: steps.pr.outputs.proceed == 'true'
         uses: actions/setup-node@v5
         with:
@@ -116,6 +116,9 @@ jobs:
         if: steps.pr.outputs.proceed == 'true'
         run: |
           install_out=$(npm ci --ignore-scripts --no-audit --no-fund 2>&1) && install_status=0 || install_status=$?
+          # Route types (LayoutProps, PageProps, ...) live in .next/types, which
+          # only exists after `next typegen`/dev/build; without it tsc reports them missing.
+          typegen_out=$(npx --no-install next typegen 2>&1) && typegen_status=0 || typegen_status=$?
           tsc_out=$(npx --no-install tsc --noEmit --pretty false 2>&1) && tsc_status=0 || tsc_status=$?
           lint_out=$(npx --no-install eslint . 2>&1) && lint_status=0 || lint_status=$?
           delim="EOF_$(openssl rand -hex 16)"
@@ -124,6 +127,11 @@ jobs:
             if [ "$install_status" != 0 ]; then
               echo "npm ci (exit $install_status):"
               printf '%s\n' "$install_out" | tail -c 5000
+              echo
+            fi
+            if [ "$typegen_status" != 0 ]; then
+              echo "next typegen (exit $typegen_status):"
+              printf '%s\n' "$typegen_out" | tail -c 5000
               echo
             fi
             echo "tsc --noEmit (exit $tsc_status):"
