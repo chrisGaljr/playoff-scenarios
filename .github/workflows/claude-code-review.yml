@@ -80,12 +80,25 @@ jobs:
           fi
           gh api --method POST "$endpoint" -f content=eyes > /dev/null
 
+      # Plain git instead of actions/checkout: this repository uses SHA-256 object
+      # IDs, and actions/checkout always creates a SHA-1 repo, so its fetch fails
+      # with "mismatched algorithms: client sha1; server sha256".
+      # The token is passed only to the fetch and is not saved in .git/config.
       - name: Checkout PR
         if: steps.pr.outputs.proceed == 'true'
-        uses: actions/checkout@v5
-        with:
-          ref: refs/pull/${{ steps.pr.outputs.number }}/head
-          fetch-depth: 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$REPO"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch -q --no-tags origin \
+            "+refs/heads/main:refs/remotes/origin/main" \
+            "+refs/pull/$PR_NUMBER/head:refs/remotes/pull/$PR_NUMBER/head"
+          git checkout -q --detach "refs/remotes/pull/$PR_NUMBER/head"
+          git log -1 --oneline
 
       - name: Set up Node (for tsc / eslint only - no tests or build are run)
         if: steps.pr.outputs.proceed == 'true'
