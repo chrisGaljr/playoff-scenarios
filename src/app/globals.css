@@ -60,6 +60,66 @@ body {
 }
 
 @layer components {
+  /* Playoff bracket: columns of slots joined by connector lines.
+     .brk-l columns feed rightwards (AFC), .brk-r leftwards (NFC).
+     .brk-out cells draw a stub towards the next round, .brk-join pairs join
+     their two cells with a vertical line, .brk-in cells draw the stub coming in. */
+  .brk {
+    --gap: 26px;
+    --ln: color-mix(in srgb, var(--ink3) 40%, transparent);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(180px, 1.15fr) repeat(3, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+  .brk-col {
+    display: flex;
+    flex-direction: column;
+  }
+  .brk-pair {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .brk-cell {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+  .brk-out > .brk-pair > .brk-cell::after,
+  .brk-in > .brk-pair > .brk-cell::before,
+  .brk-final::before,
+  .brk-final::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: calc(var(--gap) / 2);
+    border-top: 1px solid var(--ln);
+  }
+  .brk-l.brk-out > .brk-pair > .brk-cell::after,
+  .brk-r.brk-in > .brk-pair > .brk-cell::before,
+  .brk-final::after {
+    left: 100%;
+  }
+  .brk-r.brk-out > .brk-pair > .brk-cell::after,
+  .brk-l.brk-in > .brk-pair > .brk-cell::before,
+  .brk-final::before {
+    right: 100%;
+  }
+  .brk-out > .brk-join::after {
+    content: "";
+    position: absolute;
+    top: 25%;
+    bottom: calc(25% - 1px);
+    border-left: 1px solid var(--ln);
+  }
+  .brk-l.brk-out > .brk-join::after {
+    left: calc(100% + var(--gap) / 2);
+  }
+  .brk-r.brk-out > .brk-join::after {
+    right: calc(100% + var(--gap) / 2 - 1px);
+  }
   .disp {
     font-family: var(--font-saira), sans-serif;
     font-weight: 800;
@@ -169,7 +229,8 @@ body {
     border: 1px solid var(--line);
     border-radius: 8px;
   }
-  .seg button {
+  .seg button,
+  .seg a {
     border: 0;
     background: transparent;
     color: var(--ink2);
@@ -184,10 +245,17 @@ body {
     text-transform: uppercase;
     transition: background 160ms, color 160ms;
   }
-  .seg button:hover {
+  .seg a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  .seg button:hover,
+  .seg a:hover {
     color: var(--ink);
   }
-  .seg button[aria-pressed="true"] {
+  .seg button[aria-pressed="true"],
+  .seg a[aria-current="page"] {
     background: var(--primary);
     color: #fff;
   }
@@ -541,6 +609,30 @@ body {
   :root.dark .theme-moon {
     display: none;
   }
+  /* Text inputs for forms (auth, profile, leagues) */
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 15px;
+    transition: border-color 160ms, box-shadow 160ms;
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--accent-ink);
+    box-shadow: 0 0 0 3px var(--navy-tint);
+  }
+  .link {
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 @keyframes pop-in {
@@ -557,6 +649,10 @@ body {
 }
 
 @media (max-width: 720px) {
+  .tab {
+    padding: 0 12px;
+    font-size: 15px;
+  }
   .hdr-title {
     font-size: 22px !important;
   }

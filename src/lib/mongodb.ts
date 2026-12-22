@@ -1,3 +1,4 @@
+import "server-only";
 import { MongoClient, Db } from "mongodb";
 
 const uri = process.env.DATABASE_URL;

@@ -11,6 +11,7 @@ A Next.js app that shows NFL playoff chances and answers "is it possible?" quest
   - **Not possible**: proven, with the reason (e.g. the team is eliminated, or someone has to win that division).
   - **No scenario found**: the search ran out of tries. It's very likely impossible, but not proven: there are 2^79 ways to finish the season after week 13.
 - **Rooting guide** (optional): the remaining games that matter most for one team.
+- **Playoff bracket** (`/nfl/bracket`): each season's playoff bracket with seeds, byes, scores and the champion, read from the Mongo `series` collection (written by cg-api from NFL.com). View only for now; bracket picks come later.
 
 ## League rules as JSON
 
@@ -45,7 +46,7 @@ npm run build
 | `config/leagues/` | League rules JSON + schema |
 | `src/lib/rules/` | Rules types, loader and validator |
 | `src/lib/standings/` | League-agnostic engine: standings, tiebreakers, "is it possible?" search, rooting guide |
-| `src/lib/nfl/` | NFL teams, types, data adapter, tests |
+| `src/lib/nfl/` | NFL teams, types, data adapter, playoff bracket (`bracket.ts`, `get-bracket.ts`), tests |
 | `src/app/nfl/` | The NFL page |
 
 Built with Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4 and Vitest.

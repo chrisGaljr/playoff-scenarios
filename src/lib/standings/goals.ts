@@ -26,8 +26,46 @@ export type GoalResult =
       seeds: Record<string, number>;
       tries: number;
     }
-  | { status: "impossible"; reason: string; teamId?: string }
+  | { status: "impossible"; why: ImpossibleWhy; reason: string; teamId?: string }
   | { status: "notFound"; tries: number };
+
+/**
+ * Why a set of goals can't happen, as data so the UI can word it in any
+ * language. `reason` on the result is the English wording (see explainImpossible).
+ */
+export type ImpossibleWhy =
+  | { code: "noGoals" }
+  | { code: "contradiction"; teamId: string }
+  | { code: "eliminated"; teamId: string }
+  | { code: "clinchedOfficially"; teamId: string }
+  | { code: "noDivisionNoWildcard"; teamId: string; wildcards: number }
+  | { code: "tooManyAhead"; teamId: string; ahead: number }
+  | { code: "clinchedDivision"; teamId: string }
+  | { code: "clinchedSpot"; teamId: string }
+  | { code: "divisionNeedsWinner"; division: string; teamIds: string[] };
+
+export function explainImpossible(why: ImpossibleWhy, name: (id: string) => string): string {
+  switch (why.code) {
+    case "noGoals":
+      return "Add at least one condition.";
+    case "contradiction":
+      return `${name(why.teamId)} can't both make and miss the playoffs.`;
+    case "eliminated":
+      return `${name(why.teamId)} have been eliminated from playoff contention.`;
+    case "clinchedOfficially":
+      return `${name(why.teamId)} have already clinched a playoff spot.`;
+    case "noDivisionNoWildcard":
+      return `Even if ${name(why.teamId)} win every remaining game, they can't win their division and at least ${why.wildcards} wild-card teams are certain to finish with a better record.`;
+    case "tooManyAhead":
+      return `Even if ${name(why.teamId)} win every remaining game, ${why.ahead} teams are certain to finish with a better record.`;
+    case "clinchedDivision":
+      return `${name(why.teamId)} have clinched their division: no rival can catch them.`;
+    case "clinchedSpot":
+      return `${name(why.teamId)} have clinched a playoff spot: not enough teams can still pass them.`;
+    case "divisionNeedsWinner":
+      return `Someone has to win the ${why.division}, and division winners always make the playoffs, so ${why.teamIds.map(name).join(", ")} can't all miss.`;
+  }
+}
 
 export interface GoalOptions {
   /**
@@ -67,8 +105,7 @@ export function boundCheck(
   base: StandingsResult,
   openCount: Map<string, number>,
   goal: Goal,
-  name: (id: string) => string,
-): string | null {
+): ImpossibleWhy | null {
   const tv = rules.standings.tieValue ?? 0.5;
   const gamesPlayed = (id: string) => {
     const r = base.teams[id].overall;
@@ -98,20 +135,20 @@ export function boundCheck(
       const canWinDivision = !rivals.some((t) => minPct(t.id) > maxPct(me.id));
       const nonWinnersAhead = ahead.length - new Set(ahead.map((t) => t.division)).size;
       if (!canWinDivision && nonWinnersAhead >= wildcards)
-        return `Even if ${name(me.id)} win every remaining game, they can't win their division and at least ${wildcards} wild-card teams are certain to finish with a better record.`;
+        return { code: "noDivisionNoWildcard", teamId: me.id, wildcards };
     } else if (ahead.length >= seeds)
-      return `Even if ${name(me.id)} win every remaining game, ${ahead.length} teams are certain to finish with a better record.`;
+      return { code: "tooManyAhead", teamId: me.id, ahead: ahead.length };
   } else {
     // Teams that could finish level with or ahead of `me` even if `me` loses out.
     const couldPass = conf.filter((t) => maxPct(t.id) >= minPct(me.id));
     if (divisionWinnerSeeds) {
       if (!rivals.some((t) => maxPct(t.id) >= minPct(me.id)))
-        return `${name(me.id)} have clinched their division: no rival can catch them.`;
+        return { code: "clinchedDivision", teamId: me.id };
       // One of couldPass is the division winner ahead of `me`; the rest are the most wild cards that can pass.
       if (couldPass.length - 1 < wildcards)
-        return `${name(me.id)} have clinched a playoff spot: not enough teams can still pass them.`;
+        return { code: "clinchedSpot", teamId: me.id };
     } else if (couldPass.length < seeds)
-      return `${name(me.id)} have clinched a playoff spot: not enough teams can still pass them.`;
+      return { code: "clinchedSpot", teamId: me.id };
   }
   return null;
 }
@@ -126,8 +163,7 @@ function divisionCheck(
   base: StandingsResult,
   openCount: Map<string, number>,
   wants: Map<string, Goal["want"]>,
-  name: (id: string) => string,
-): string | null {
+): ImpossibleWhy | null {
   if (!rules.postseason.divisionWinnerSeeds) return null;
   const tv = rules.standings.tieValue ?? 0.5;
   const pctBound = (id: string, best: boolean) => {
@@ -141,8 +177,8 @@ function divisionCheck(
     if (!members.some((t) => wants.get(t.id) === "miss")) continue;
     const cantWin = (t: EngineTeam) => members.some((o) => o.id !== t.id && pctBound(o.id, false) > pctBound(t.id, true));
     if (members.every((t) => wants.get(t.id) === "miss" || cantWin(t))) {
-      const missing = members.filter((t) => wants.get(t.id) === "miss").map((t) => name(t.id));
-      return `Someone has to win the ${label}, and division winners always make the playoffs, so ${missing.join(", ")} can't all miss.`;
+      const teamIds = members.filter((t) => wants.get(t.id) === "miss").map((t) => t.id);
+      return { code: "divisionNeedsWinner", division: label, teamIds };
     }
   }
   return null;
@@ -159,23 +195,29 @@ export async function findScenario(
   name: (teamId: string) => string,
   { budget = 3000, seed = 1, onProgress, eliminated = [], clinched = [] }: GoalOptions = {},
 ): Promise<GoalResult> {
-  if (!goals.length) return { status: "impossible", reason: "Add at least one condition." };
+  const impossible = (why: ImpossibleWhy): GoalResult => ({
+    status: "impossible",
+    why,
+    reason: explainImpossible(why, name),
+    teamId: "teamId" in why ? why.teamId : undefined,
+  });
+  if (!goals.length) return impossible({ code: "noGoals" });
 
   // Contradictions.
   const wants = new Map<string, Goal["want"]>();
   for (const g of goals) {
     const prev = wants.get(g.teamId);
     if (prev && prev !== g.want)
-      return { status: "impossible", reason: `${name(g.teamId)} can't both make and miss the playoffs.`, teamId: g.teamId };
+      return impossible({ code: "contradiction", teamId: g.teamId });
     wants.set(g.teamId, g.want);
   }
 
   // Known outcomes (official clinch markers).
   for (const [id, want] of wants) {
     if (want === "make" && eliminated.includes(id))
-      return { status: "impossible", reason: `${name(id)} have been eliminated from playoff contention.`, teamId: id };
+      return impossible({ code: "eliminated", teamId: id });
     if (want === "miss" && clinched.includes(id))
-      return { status: "impossible", reason: `${name(id)} have already clinched a playoff spot.`, teamId: id };
+      return impossible({ code: "clinchedOfficially", teamId: id });
   }
 
   const counted = new Set(rules.standings.countedGameKinds);
@@ -187,11 +229,11 @@ export async function findScenario(
   // Exact bounds, per goal.
   const base = computeStandings(rules, teams, games, picks);
   for (const g of wants.entries()) {
-    const reason = boundCheck(rules, teams, base, openCount, { teamId: g[0], want: g[1] }, name);
-    if (reason) return { status: "impossible", reason, teamId: g[0] };
+    const why = boundCheck(rules, teams, base, openCount, { teamId: g[0], want: g[1] });
+    if (why) return impossible(why);
   }
-  const divReason = divisionCheck(rules, teams, base, openCount, wants, name);
-  if (divReason) return { status: "impossible", reason: divReason };
+  const divWhy = divisionCheck(rules, teams, base, openCount, wants);
+  if (divWhy) return impossible(divWhy);
 
   const seeds = rules.postseason.seedsPerConference;
   const evaluate = (outcomes: string[]) => {
