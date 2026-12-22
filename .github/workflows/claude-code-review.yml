@@ -13,7 +13,8 @@ on:
     types: [created]
 
 jobs:
-  review:
+  # Runs the PR's code (typegen / tsc / eslint) with read-only permissions.
+  static:
     if: |
       (
         github.event_name == 'pull_request' &&
@@ -31,18 +32,15 @@ jobs:
         contains(github.event.comment.body, '@claude review') &&
         contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
       )
-    # Job-level (not workflow-level) so that comments which don't pass the `if`
-    # above never cancel a review that is already running.
-    concurrency:
-      group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}
-      cancel-in-progress: true
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: read
-      pull-requests: write
-      issues: write
-      id-token: write
+      pull-requests: read
+    outputs:
+      proceed: ${{ steps.pr.outputs.proceed }}
+      number: ${{ steps.pr.outputs.number }}
+      results: ${{ steps.static.outputs.results }}
 
     steps:
       - name: Resolve PR and verify it targets main and is not from a fork
@@ -64,21 +62,6 @@ jobs:
           else
             echo "proceed=true" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: React with 👀 to the triggering comment
-        continue-on-error: true
-        if: steps.pr.outputs.proceed == 'true' && github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          COMMENT_ID: ${{ github.event.comment.id }}
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request_review_comment" ]; then
-            endpoint="repos/$REPO/pulls/comments/$COMMENT_ID/reactions"
-          else
-            endpoint="repos/$REPO/issues/comments/$COMMENT_ID/reactions"
-          fi
-          gh api --method POST "$endpoint" -f content=eyes > /dev/null
 
       # Plain git instead of actions/checkout: this repository uses SHA-256 object
       # IDs, and actions/checkout always creates a SHA-1 repo, so its fetch fails
@@ -107,10 +90,10 @@ jobs:
           node-version: 22
           cache: npm
 
-      # Static analysis runs here, in a step with no secrets, rather than as a tool
-      # Claude can call: `npx`/`npm run` would otherwise let a prompt injection in
-      # PR content (package.json scripts, eslint config) run arbitrary code next to
-      # the OAuth token. `--ignore-scripts` skips dependency install hooks.
+      # This runs code from the PR (next.config.ts, eslint config), so it lives in
+      # this job, which has no secrets, a read-only token and no OIDC access,
+      # rather than as a tool Claude can call next to the OAuth token.
+      # `--ignore-scripts` skips dependency install hooks.
       - name: Static analysis (tsc / eslint)
         id: static
         if: steps.pr.outputs.proceed == 'true'
@@ -143,15 +126,65 @@ jobs:
             echo "$delim"
           } >> "$GITHUB_OUTPUT"
 
+  review:
+    needs: static
+    if: needs.static.outputs.proceed == 'true'
+    # Job-level (not workflow-level) so that comments which don't trigger a review
+    # never cancel a review that is already running.
+    concurrency:
+      group: claude-review-${{ needs.static.outputs.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+
+    steps:
+      - name: React with 👀 to the triggering comment
+        continue-on-error: true
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request_review_comment" ]; then
+            endpoint="repos/$REPO/pulls/comments/$COMMENT_ID/reactions"
+          else
+            endpoint="repos/$REPO/issues/comments/$COMMENT_ID/reactions"
+          fi
+          gh api --method POST "$endpoint" -f content=eyes > /dev/null
+
+      # Plain git instead of actions/checkout: this repository uses SHA-256 object
+      # IDs, and actions/checkout always creates a SHA-1 repo, so its fetch fails
+      # with "mismatched algorithms: client sha1; server sha256".
+      # The token is passed only to the fetch and is not saved in .git/config.
+      - name: Checkout PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.static.outputs.number }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$REPO"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch -q --no-tags origin \
+            "+refs/heads/main:refs/remotes/origin/main" \
+            "+refs/pull/$PR_NUMBER/head:refs/remotes/pull/$PR_NUMBER/head"
+          git checkout -q --detach "refs/remotes/pull/$PR_NUMBER/head"
+          git log -1 --oneline
+
       - name: Claude review
-        if: steps.pr.outputs.proceed == 'true'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
           prompt: |
             REPO: ${{ github.repository }}
-            PR NUMBER: ${{ steps.pr.outputs.number }}
+            PR NUMBER: ${{ needs.static.outputs.number }}
 
             You are reviewing a pull request against `main`. Do a single-pass
             review yourself: do NOT spawn sub-agents and do NOT invoke any
@@ -191,7 +224,7 @@ jobs:
                be found are EXPECTED — ignore them (and only them).
 
                ```
-               ${{ steps.static.outputs.results }}
+               ${{ needs.static.outputs.results }}
                ```
             3. Focus on, in priority order:
                1. Regressions & correctness in the standings engine — the core
@@ -281,4 +314,4 @@ jobs:
             Be concise and only report real, actionable problems - no style nitpicks
             beyond what eslint reports.
           claude_args: |
-            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
+            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
