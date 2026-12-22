@@ -5,6 +5,7 @@ import { loadLeagueRules } from "@/lib/rules/load";
 import { nflFixture, nflOdds } from "@/lib/nfl/fixture";
 import { getDictionary } from "@/i18n/server";
 import Calculator from "./calculator";
+import NflTabs from "./nfl-tabs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = (await getDictionary()).nfl;
@@ -12,12 +13,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const t = (await getDictionary()).nfl;
+  const dict = await getDictionary();
+  const t = dict.nfl;
   return (
     <div className="flex flex-1 flex-col">
       <div className="border-b border-[var(--line)] bg-[var(--panel)]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3 sm:px-6">
-          <h1 className="disp text-[22px]">{t.title}</h1>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <h1 className="disp text-[22px]">{t.title}</h1>
+            <NflTabs current="scenarios" t={dict.nflNav} />
+          </div>
           <span className="text-xs font-semibold uppercase tracking-[.1em] text-[var(--ink3)]">
             {t.snapshot(nflFixture.throughWeek, nflFixture.season, nflFixture.fetchedAt.slice(0, 10))}
           </span>

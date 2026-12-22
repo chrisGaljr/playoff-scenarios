@@ -396,6 +396,41 @@ export const en = {
     noMatch: (q: string) => `No team matches “${q}”`,
     tieAbbr: "tie",
   },
+
+  nflNav: {
+    label: "NFL",
+    scenarios: "Scenarios",
+    bracket: "Playoff bracket",
+  },
+
+  bracket: {
+    metaTitle: "NFL playoff bracket",
+    metaDescription: "NFL playoff bracket with seeds, matchups and scores for every round",
+    eyebrow: "NFL playoffs",
+    title: "Playoff bracket",
+    season: "Season",
+    loading: "Loading bracket…",
+    loadFailed: "The bracket couldn't be loaded. Try again in a moment.",
+    noData: "No playoff brackets are available yet.",
+    notPublished: (season: string) => `The ${season} playoff bracket isn't out yet. It appears once the regular season ends.`,
+    rounds: {
+      WC: "Wild Card",
+      DIV: "Divisional",
+      CONF: "Conference",
+      SB: "Super Bowl",
+    },
+    superBowl: (numeral: string) => `Super Bowl ${numeral}`,
+    champion: "Champion",
+    winner: "Winner",
+    bye: "First-round bye",
+    final: "Final",
+    finalOT: "Final/OT",
+    live: "Live",
+    tbd: "TBD",
+    seed: (n: number) => `Seed ${n}`,
+    record: (rec: string) => `${rec} in the regular season`,
+    matchup: (away: string, home: string) => `${away} at ${home}`,
+  },
 };
 
 export type Dictionary = typeof en;
