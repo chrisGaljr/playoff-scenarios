@@ -6,12 +6,13 @@ import { useDictionary, useLocale } from "@/i18n/client";
 import { localePath, splitLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-// Sections arrive here as they are rebuilt from tippelde (bets and brackets still to come).
+// Sections arrive here as they are rebuilt from tippelde (bets and bracket picks still to come).
 const links: { href: string; label: keyof Dictionary["nav"]; exact?: boolean }[] = [
   { href: "/", label: "home", exact: true },
   { href: "/leaderboard", label: "leaderboard" },
   { href: "/leagues", label: "leagues" },
   { href: "/nfl", label: "nfl" },
+  { href: "/nba/bracket", label: "nba" },
 ];
 
 /** Main nav with the current section highlighted. */
