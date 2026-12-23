@@ -15,3 +15,11 @@ export function pickSeason(seasons: SeasonSummary[], requested: unknown, now = n
   const running = seasons.find((s) => Date.parse(s.starts_at) <= t && t <= Date.parse(s.ends_at));
   return running ?? seasons[0] ?? null;
 }
+
+export type BracketState = "notOpen" | "open" | "locked";
+
+/** Whether bracket picks can be made. No lock time means the season has no bracket game yet. */
+export function bracketState(locksAt: string | null, now = new Date()): BracketState {
+  if (!locksAt) return "notOpen";
+  return now.getTime() < Date.parse(locksAt) ? "open" : "locked";
+}

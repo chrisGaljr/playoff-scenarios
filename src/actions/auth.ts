@@ -120,7 +120,7 @@ export async function updatePassword(_: FormState, formData: FormData): Promise<
     if (error.code === "same_password") return { error: t.samePassword };
     return { error: t.passwordFailed };
   }
-  redirect(localePath(locale, "/profile?password=updated"));
+  redirect(localePath(locale, "/profile/settings?password=updated"));
 }
 
 export async function signOut(formData: FormData) {

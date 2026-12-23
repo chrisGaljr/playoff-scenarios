@@ -20,7 +20,7 @@ export function LanguageSwitchView({ pathname }: { pathname: string | null }) {
   const path = pathname ? splitLocale(pathname).path : "/";
 
   return (
-    <nav aria-label={t.header.language} className="seg mx-3 my-2 !grid grid-cols-2">
+    <nav aria-label={t.header.language} className="seg !grid grid-cols-2">
       {locales.map((l) => (
         <a
           key={l}
