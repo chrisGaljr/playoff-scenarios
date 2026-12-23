@@ -28,18 +28,26 @@ export const hu: Dictionary = {
   },
 
   header: {
-    tagline: "Tippek · Tablók · Forgatókönyvek",
+    menu: "Menü",
+    account: "Fiók menü",
+    closeMenu: "Menü bezárása",
+    profile: "Profil",
+    brackets: "Tablók",
+    betslip: "Szelvény",
+    settings: "Beállítások",
     logOut: "Kilépés",
-    themeToggle: "Sötét mód be/ki",
+    themeDark: "Sötét mód",
+    themeLight: "Világos mód",
     language: "Nyelv",
   },
 
   nav: {
     label: "Fő menü",
-    home: "Kezdőlap",
+    sports: "Sportok",
     leaderboard: "Ranglista",
     leagues: "Ligák",
     nfl: "NFL forgatókönyvek",
+    nflBracket: "NFL-tabló",
     nba: "NBA-tabló",
   },
 

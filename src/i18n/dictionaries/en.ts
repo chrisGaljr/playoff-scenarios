@@ -26,18 +26,26 @@ export const en = {
   },
 
   header: {
-    tagline: "Picks · Brackets · Scenarios",
+    menu: "Menu",
+    account: "Account menu",
+    closeMenu: "Close menu",
+    profile: "Profile",
+    brackets: "Brackets",
+    betslip: "Betslip",
+    settings: "Settings",
     logOut: "Log out",
-    themeToggle: "Toggle dark mode",
+    themeDark: "Dark mode",
+    themeLight: "Light mode",
     language: "Language",
   },
 
   nav: {
     label: "Main",
-    home: "Home",
+    sports: "Sports",
     leaderboard: "Leaderboard",
     leagues: "Leagues",
     nfl: "NFL Scenarios",
+    nflBracket: "NFL Bracket",
     nba: "NBA Bracket",
   },
 
