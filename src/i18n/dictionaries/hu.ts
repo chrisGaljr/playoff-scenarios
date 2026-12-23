@@ -151,6 +151,7 @@ export const hu: Dictionary = {
 
   profile: {
     title: "Profil",
+    intro: "Az adataid, ahogy a többi játékos látja. Az e-mail-címedet csak te látod.",
     eyebrow: "A fiókod",
     details: "Adatok",
     displayName: "Megjelenített név",
@@ -159,6 +160,50 @@ export const hu: Dictionary = {
     saveFailed: "Nem sikerült menteni a nevet. Próbáld újra.",
     changePassword: "Jelszó módosítása",
     passwordUpdated: "A jelszavad megváltozott.",
+  },
+
+  settings: {
+    title: "Beállítások",
+    intro: "Itt módosíthatod a fiókod adatait, a megjelenést és a nyelvet.",
+    preferences: "Megjelenés és nyelv",
+    preferencesHint: "Ebben a böngészőben mentjük el.",
+    appearance: "Megjelenés",
+  },
+
+  myBrackets: {
+    title: "Tablók",
+    intro: "A rájátszás-tippjeid és a pontjaid minden szezonból.",
+    loadFailed: "Nem sikerült betölteni a tablóidat. Próbáld újra kicsit később.",
+    noSeasons: "Még nem indult szezon.",
+    open: "Nyitva",
+    locked: "Lezárva",
+    notOpen: "Még nem nyílt meg",
+    locksAt: (date: string) => `Tippzárás: ${date}`,
+    picks: "Tippek",
+    points: "Pontok",
+    noPicks: "Még nincs tipped.",
+    noPicksLocked: "Ebben a szezonban nem tippeltél.",
+    view: "Rájátszás-tabló megnyitása",
+  },
+
+  betslip: {
+    title: "Szelvény",
+    intro: "A játékpénzes fogadásaid és eredményeik szezononként.",
+    loadFailed: "Nem sikerült betölteni a fogadásaidat. Próbáld újra kicsit később.",
+    noSeasons: "Még nem indult szezon.",
+    open: "Nyitott fogadások",
+    settled: "Lezárt fogadások",
+    noOpen: "Ebben a szezonban nincs nyitott fogadásod.",
+    noSettled: "Ebben a szezonban még nincs lezárt fogadásod.",
+    pick: "Tipp",
+    game: "Kezdés",
+    odds: "Odds",
+    stake: "Tét",
+    toReturn: "Várható kifizetés",
+    returned: "Kifizetés",
+    status: "Állapot",
+    markets: { moneyline: "Győztes", spread: "Hendikep" },
+    statuses: { open: "Nyitott", won: "Nyert", lost: "Vesztett", push: "Döntetlen", void: "Törölve" },
   },
 
   leaderboard: {

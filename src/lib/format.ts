@@ -9,3 +9,15 @@ export function money(n: number | string, locale: Locale): string {
 export function count(n: number, locale: Locale): string {
   return n.toLocaleString(intlLocale[locale]);
 }
+
+/** A moment in the visitor's usual time zone, e.g. "Dec 27, 1:00 PM EST" (en) or "dec. 27. 19:00 CET" (hu). */
+export function dateTime(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale[locale], {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: locale === "hu" ? "Europe/Budapest" : "America/New_York",
+    timeZoneName: "short",
+  }).format(new Date(iso));
+}

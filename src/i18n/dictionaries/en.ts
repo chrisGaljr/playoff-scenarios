@@ -148,6 +148,7 @@ export const en = {
 
   profile: {
     title: "Profile",
+    intro: "Your details as other players see them. Your email is only visible to you.",
     eyebrow: "Your account",
     details: "Details",
     displayName: "Display name",
@@ -156,6 +157,50 @@ export const en = {
     saveFailed: "Couldn't save your name. Try again.",
     changePassword: "Change password",
     passwordUpdated: "Your password was changed.",
+  },
+
+  settings: {
+    title: "Settings",
+    intro: "Manage your account details and preferences.",
+    preferences: "Preferences",
+    preferencesHint: "Saved in this browser.",
+    appearance: "Appearance",
+  },
+
+  myBrackets: {
+    title: "Brackets",
+    intro: "Your playoff bracket picks and points for every season.",
+    loadFailed: "Couldn't load your brackets. Try again in a moment.",
+    noSeasons: "No seasons have started yet.",
+    open: "Open",
+    locked: "Locked",
+    notOpen: "Not open yet",
+    locksAt: (date: string) => `Picks lock ${date}`,
+    picks: "Picks",
+    points: "Points",
+    noPicks: "You haven't made any picks yet.",
+    noPicksLocked: "You didn't make any picks this season.",
+    view: "View playoff bracket",
+  },
+
+  betslip: {
+    title: "Betslip",
+    intro: "Your play-money bets and results for each season.",
+    loadFailed: "Couldn't load your bets. Try again in a moment.",
+    noSeasons: "No seasons have started yet.",
+    open: "Open bets",
+    settled: "Settled bets",
+    noOpen: "You have no open bets this season.",
+    noSettled: "None of your bets have been settled this season.",
+    pick: "Pick",
+    game: "Game time",
+    odds: "Odds",
+    stake: "Stake",
+    toReturn: "To return",
+    returned: "Returned",
+    status: "Status",
+    markets: { moneyline: "Moneyline", spread: "Spread" },
+    statuses: { open: "Open", won: "Won", lost: "Lost", push: "Push", void: "Void" },
   },
 
   leaderboard: {

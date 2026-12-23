@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickSeason, type SeasonSummary } from "./seasons";
+import { bracketState, pickSeason, type SeasonSummary } from "./seasons";
 
 const s = (id: string, starts: string, ends: string): SeasonSummary => ({
   id,
@@ -34,5 +34,13 @@ describe("pickSeason", () => {
 
   it("returns null with no seasons", () => {
     expect(pickSeason([], "x", now)).toBeNull();
+  });
+});
+
+describe("bracketState", () => {
+  it("follows the lock time", () => {
+    expect(bracketState(null, now)).toBe("notOpen");
+    expect(bracketState("2026-12-17", now)).toBe("open");
+    expect(bracketState("2026-12-16", now)).toBe("locked");
   });
 });
