@@ -13,6 +13,7 @@ A Next.js app that shows NFL playoff chances and answers "is it possible?" quest
 - **Rooting guide** (optional): the remaining games that matter most for one team.
 - **Playoff bracket** (`/nfl/bracket`): each season's playoff bracket with seeds, byes, scores and the champion, read from the Mongo `series` collection (written by cg-api from NFL.com). View only for now; bracket picks come later.
 - **NBA playoff bracket** (`/nba/bracket`): every best-of-seven series from the first round to the Finals, from the same `series` collection. View only too.
+- **Admin** (`/profile/admin`): create seasons and edit each one's name, dates, bankroll, stake limits and bracket lock. Only for users in the Supabase `admins` table; everyone else gets the 404 page. To add one, run this in the Supabase SQL editor: `insert into public.admins (user_id) select id from auth.users where email = '…';`
 
 ## League rules as JSON
 
