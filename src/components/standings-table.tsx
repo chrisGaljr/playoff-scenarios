@@ -1,16 +1,19 @@
+import { LocaleLink } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { money } from "@/lib/format";
-import type { SeasonStanding } from "@/lib/supabase/database.types";
+import type { Season, SeasonStanding } from "@/lib/supabase/database.types";
 
 /**
  * Season leaderboard. Ranked by net worth (cash plus open stakes), then bracket
  * points. Ties share a rank.
  */
-export default function StandingsTable({ rows, me, caption, t, locale }: {
+export default function StandingsTable({ rows, me, caption, bracketsOf, t, locale }: {
   rows: SeasonStanding[];
   me?: string;
   caption: string;
+  /** Links bracket points to the player's bracket in this season, where it can be opened. */
+  bracketsOf?: Pick<Season, "id" | "sport">;
   t: Dictionary;
   locale: Locale;
 }) {
@@ -58,7 +61,19 @@ export default function StandingsTable({ rows, me, caption, t, locale }: {
                 <td className="r">{money(r.cash, locale)}</td>
                 <td className="r">{money(r.at_risk, locale)}</td>
                 <td className="r">{r.bets_won}-{r.bets_lost}</td>
-                <td className="r">{money(r.bracket_points, locale)}</td>
+                <td className="r">
+                  {bracketsOf && r.bracket_public ? (
+                    <LocaleLink
+                      className="link"
+                      href={`/players/${r.user_id}/brackets/${bracketsOf.sport}?season=${encodeURIComponent(bracketsOf.id)}`}
+                      aria-label={`${money(r.bracket_points, locale)}. ${t.picks.player.link(r.display_name)}`}
+                    >
+                      {money(r.bracket_points, locale)}
+                    </LocaleLink>
+                  ) : (
+                    money(r.bracket_points, locale)
+                  )}
+                </td>
               </tr>
             );
           })}

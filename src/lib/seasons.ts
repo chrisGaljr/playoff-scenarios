@@ -23,3 +23,23 @@ export function bracketState(locksAt: string | null, now = new Date()): BracketS
   if (!locksAt) return "notOpen";
   return now.getTime() < Date.parse(locksAt) ? "open" : "locked";
 }
+
+/** The season number Mongo uses, from a season id: "nfl-2026" → 2026. */
+export function mongoSeason(seasonId: string): number | null {
+  const year = /-(\d{4})$/.exec(seasonId)?.[1];
+  return year ? Number(year) : null;
+}
+
+/** The season a picks page should show: the one asked for, else one that is open, else the newest. */
+export function pickBracketSeason<T extends Pick<Season, "id" | "bracket_locks_at">>(
+  seasons: T[],
+  requested: unknown,
+  now = new Date(),
+): T | null {
+  return (
+    seasons.find((s) => s.id === requested) ??
+    seasons.find((s) => bracketState(s.bracket_locks_at, now) === "open") ??
+    seasons[0] ??
+    null
+  );
+}

@@ -1,4 +1,4 @@
-// Hand-written to match supabase/migrations/20261215000000_core_schema.sql.
+// Hand-written to match supabase/migrations/.
 // Replace with `supabase gen types typescript` output once the CLI is linked.
 
 export type Sport = "nba" | "nfl" | "ucl" | "cfb";
@@ -56,6 +56,7 @@ export type BracketPick = {
   slot_id: string;
   winner_team_id: string;
   games: number | null;
+  margin: number | null;
   points: number | null;
   scored_at: string | null;
   updated_at: string;
@@ -82,6 +83,8 @@ export type SeasonStanding = {
   bracket_points: number;
   bets_won: number;
   bets_lost: number;
+  /** Picks are locked and the bracket is complete, so anyone can open it. */
+  bracket_public: boolean;
 };
 
 export type Database = {
@@ -98,8 +101,8 @@ export type Database = {
       >;
       bracket_picks: Table<
         BracketPick,
-        { season_id: string; user_id: string; slot_id: string; winner_team_id: string; games?: number | null },
-        { winner_team_id?: string; games?: number | null }
+        { season_id: string; user_id: string; slot_id: string; winner_team_id: string; games?: number | null; margin?: number | null },
+        { winner_team_id?: string; games?: number | null; margin?: number | null }
       >;
       leagues: Table<
         League,
@@ -114,6 +117,10 @@ export type Database = {
     };
     Functions: {
       is_admin: { Args: Record<string, never>; Returns: boolean };
+      save_bracket: {
+        Args: { p_season: string; p_picks: { slot_id: string; winner_team_id: string; games: number | null; margin: number | null }[] };
+        Returns: undefined;
+      };
       join_season: { Args: { p_season: string }; Returns: undefined };
       join_league: { Args: { p_code?: string; p_league?: string }; Returns: string };
       rotate_invite_code: { Args: { p_league: string }; Returns: string };
