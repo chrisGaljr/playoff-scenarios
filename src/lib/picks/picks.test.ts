@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   cleanPicks, markOf, matchups, pickNumber, pickWinner, progress, samePicks, slotsOf,
@@ -155,5 +156,15 @@ describe("markOf", () => {
     expect(markOf(results, 1, "a2")).toBeNull();
     expect(markOf(results, 0, "a7")).toBe("wrong");
     expect(markOf(results, 3, "a7")).toBe("wrong");
+  });
+});
+
+describe("the database's slot list", () => {
+  it("matches slotsOf", () => {
+    const sql = readFileSync("supabase/migrations/20261227010000_check_bracket_picks.sql", "utf8");
+    for (const sport of ["nfl", "nba"] as const) {
+      const list = new RegExp(`when '${sport}' then array\\[([^\\]]*)\\]`).exec(sql)![1];
+      expect([...list.matchAll(/'([^']+)'/g)].map((m) => m[1])).toEqual(slotsOf(sport).map((s) => s.id));
+    }
   });
 });
