@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import SeasonSelect from "@/components/bracket-season-select";
+import BracketCta from "@/components/picks/bracket-cta";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { getNbaBracket, getNbaBracketSeasons } from "@/lib/nba/get-bracket";
 import { seasonLabel } from "@/lib/nfl/bracket";
@@ -19,6 +20,9 @@ export default async function Page(props: PageProps<"/[lang]/nba/bracket">) {
         <span className="eyebrow">{t.nbaBracket.eyebrow}</span>
         <h1 className="disp pagetitle text-[44px]">{t.bracket.title}</h1>
       </div>
+      <Suspense fallback={null}>
+        <BracketCta sport="nba" />
+      </Suspense>
       <Suspense fallback={<div className="card h-[660px]" aria-label={t.bracket.loading} />}>
         <SeasonBracket searchParams={props.searchParams} />
       </Suspense>

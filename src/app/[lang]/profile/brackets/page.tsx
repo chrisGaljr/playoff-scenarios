@@ -4,6 +4,7 @@ import { LocaleLink } from "@/i18n/client";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { requireUser } from "@/lib/auth";
 import { dateTime, money } from "@/lib/format";
+import { isPickSport, slotsOf } from "@/lib/picks/picks";
 import { bracketState } from "@/lib/seasons";
 import type { Sport } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -34,11 +35,11 @@ async function Brackets() {
   const [seasons, picks] = await Promise.all([
     supabase.from("seasons").select("id, sport, label, bracket_locks_at").order("starts_at", { ascending: false }),
     // Other players' picks are readable after the lock, so filter to our own.
-    supabase.from("bracket_picks").select("season_id, points").eq("user_id", user.id),
+    supabase.from("bracket_picks").select("season_id, points, games, margin").eq("user_id", user.id),
   ]);
 
   if (seasons.error || picks.error) {
-    console.error("Loading a player's brackets failed", seasons.error ?? picks.error);
+    console.error(`Loading a player's brackets failed: ${(seasons.error ?? picks.error)?.message}`);
     return <p role="alert" className="card p-6 text-[14px] text-[var(--down-ink)]">{t.loadFailed}</p>;
   }
   if (seasons.data.length === 0) {
@@ -46,13 +47,21 @@ async function Brackets() {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+    <ul className="flex flex-col gap-4">
       {seasons.data.map((s) => {
         const mine = picks.data.filter((p) => p.season_id === s.id);
         const points = mine.reduce((sum, p) => sum + (p.points ?? 0), 0);
         const locksAt = s.bracket_locks_at;
         const state = bracketState(locksAt);
         const page = bracketPages[s.sport];
+        const done = mine.filter((p) => p.games !== null || p.margin !== null).length;
+        const total = isPickSport(s.sport) ? slotsOf(s.sport).length : null;
+        const picksLabel =
+          state === "locked" ? (mine.length > 0 ? t.seePicks : null)
+          : state === "notOpen" ? null
+          : mine.length === 0 ? t.fill
+          : done === total ? t.edit
+          : t.finish;
         return (
           <li key={s.id} className="card flex flex-col gap-4 p-5">
             <div className="flex items-start justify-between gap-3">
@@ -63,7 +72,7 @@ async function Brackets() {
             </div>
             {mine.length > 0 ? (
               <dl className="flex gap-8">
-                <Stat label={t.picks} value={money(mine.length, locale)} />
+                <Stat label={t.picks} value={total === null ? money(done, locale) : `${done} / ${total}`} />
                 <Stat label={t.points} value={money(points, locale)} />
               </dl>
             ) : (
@@ -72,7 +81,17 @@ async function Brackets() {
             {locksAt && state === "open" && (
               <p className="text-[12.5px] text-[var(--ink3)]">{t.locksAt(dateTime(locksAt, locale))}</p>
             )}
-            {page && <LocaleLink className="btn btn-ghost mt-auto self-start" href={page}>{t.view}</LocaleLink>}
+            <div className="mt-auto flex flex-wrap gap-2">
+              {isPickSport(s.sport) && picksLabel && (
+                <LocaleLink
+                  className="btn btn-primary !min-h-9 !px-3 !text-[14px]"
+                  href={`/profile/brackets/${s.sport}?season=${encodeURIComponent(s.id)}`}
+                >
+                  {picksLabel}
+                </LocaleLink>
+              )}
+              {page && <LocaleLink className="btn btn-ghost" href={page}>{t.view}</LocaleLink>}
+            </div>
           </li>
         );
       })}

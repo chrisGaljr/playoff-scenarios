@@ -60,7 +60,7 @@ async function Board({ searchParams }: { searchParams: PageProps<"/[lang]/leader
         {error ? (
           <p role="alert" className="p-6 text-[14px] text-[var(--down-ink)]">{t.leaderboard.loadFailed}</p>
         ) : (
-          <StandingsTable rows={rows ?? []} me={user?.id} caption={t.leaderboard.caption(season.label)} t={t} locale={locale} />
+          <StandingsTable rows={rows ?? []} me={user?.id} caption={t.leaderboard.caption(season.label)} bracketsOf={season} t={t} locale={locale} />
         )}
       </section>
     </>

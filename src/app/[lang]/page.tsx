@@ -1,13 +1,15 @@
 import { Suspense } from "react";
+import BracketCta from "@/components/picks/bracket-cta";
 import { LocaleLink } from "@/i18n/client";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getDictionary } from "@/i18n/server";
 import { getCurrentUser } from "@/lib/auth";
+import { pickSports } from "@/lib/picks/picks";
 
 const sections: { key: keyof Dictionary["home"]["sections"]; href?: string }[] = [
   { key: "nfl", href: "/nfl" },
   { key: "picks" },
-  { key: "brackets" },
+  { key: "brackets", href: "/profile/brackets" },
   { key: "leagues", href: "/leagues" },
 ];
 
@@ -23,6 +25,12 @@ export default async function Page() {
           <Greeting />
         </Suspense>
       </section>
+
+      {pickSports.map((sport) => (
+        <Suspense key={sport} fallback={null}>
+          <BracketCta sport={sport} />
+        </Suspense>
+      ))}
 
       <section aria-label={t.sectionsLabel} className="grid gap-4 sm:grid-cols-2">
         {sections.map(({ key, href }) => (

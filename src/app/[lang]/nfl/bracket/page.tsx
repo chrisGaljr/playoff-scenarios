@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import SeasonSelect from "@/components/bracket-season-select";
+import BracketCta from "@/components/picks/bracket-cta";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { seasonLabel } from "@/lib/nfl/bracket";
 import { getBracket, getBracketSeasons } from "@/lib/nfl/get-bracket";
@@ -23,6 +24,9 @@ export default async function Page(props: PageProps<"/[lang]/nfl/bracket">) {
         </div>
         <NflTabs current="bracket" t={t.nflNav} />
       </div>
+      <Suspense fallback={null}>
+        <BracketCta sport="nfl" />
+      </Suspense>
       <Suspense fallback={<div className="card h-[560px]" aria-label={t.bracket.loading} />}>
         <SeasonBracket searchParams={props.searchParams} />
       </Suspense>

@@ -11,8 +11,9 @@ A Next.js app that shows NFL playoff chances and answers "is it possible?" quest
   - **Not possible**: proven, with the reason (e.g. the team is eliminated, or someone has to win that division).
   - **No scenario found**: the search ran out of tries. It's very likely impossible, but not proven: there are 2^79 ways to finish the season after week 13.
 - **Rooting guide** (optional): the remaining games that matter most for one team.
-- **Playoff bracket** (`/nfl/bracket`): each season's playoff bracket with seeds, byes, scores and the champion, read from the Mongo `series` collection (written by cg-api from NFL.com). View only for now; bracket picks come later.
-- **NBA playoff bracket** (`/nba/bracket`): every best-of-seven series from the first round to the Finals, from the same `series` collection. View only too.
+- **Playoff bracket** (`/nfl/bracket`): each season's playoff bracket with seeds, byes, scores and the champion, read from the Mongo `series` collection (written by cg-api from NFL.com).
+- **NBA playoff bracket** (`/nba/bracket`): every best-of-seven series from the first round to the Finals, from the same `series` collection.
+- **Bracket picks** (`/profile/brackets/nfl`, `/profile/brackets/nba`): fill out the whole bracket before the lock time an admin sets, with a winning margin for every NFL game or a length for every NBA series. Unfinished brackets can be saved but don't count. After the lock, picks are marked right or wrong and complete brackets are public at `/players/[id]/brackets/[sport]`. No scoring yet. `supabase/test-seasons.sql` sets up test seasons on the finished 2025 playoffs.
 - **Admin** (`/profile/admin`): create seasons and edit each one's name, dates, bankroll, stake limits and bracket lock. Only for users in the Supabase `admins` table; everyone else gets the 404 page. To add one, run this in the Supabase SQL editor: `insert into public.admins (user_id) select id from auth.users where email = '…';`
 
 ## League rules as JSON
@@ -50,6 +51,7 @@ npm run build
 | `src/lib/standings/` | League-agnostic engine: standings, tiebreakers, "is it possible?" search, rooting guide |
 | `src/lib/nfl/` | NFL teams, types, data adapter, playoff bracket (`bracket.ts`, `get-bracket.ts`), tests |
 | `src/lib/nba/` | NBA playoff bracket (`bracket.ts`, `get-bracket.ts`), team colors, tests |
+| `src/lib/picks/` | Bracket picks: slots, reseeding, team swaps, results (`picks.ts`, `field.ts`), loading (`get-picks.ts`), tests |
 | `src/app/[lang]/nfl/`, `src/app/[lang]/nba/` | The NFL and NBA pages |
 
 Built with Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4 and Vitest.
