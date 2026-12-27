@@ -113,6 +113,7 @@ export type Database = {
       league_standings: { Row: SeasonStanding & { league_id: string }; Relationships: [] };
     };
     Functions: {
+      is_admin: { Args: Record<string, never>; Returns: boolean };
       join_season: { Args: { p_season: string }; Returns: undefined };
       join_league: { Args: { p_code?: string; p_league?: string }; Returns: string };
       rotate_invite_code: { Args: { p_league: string }; Returns: string };

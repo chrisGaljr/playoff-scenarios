@@ -3,7 +3,8 @@ import { signOut } from "@/actions/auth";
 import { LocaleField, LocaleLink } from "@/i18n/client";
 import { getDictionary } from "@/i18n/server";
 import { getCurrentUser } from "@/lib/auth";
-import { AccountIcon, accountLinks } from "./account-links";
+import { AccountIcon, accountLinks, adminLink } from "./account-links";
+import AdminOnly from "./admin-only";
 import HeaderMenu from "./header-menu";
 import NavDrawer from "./nav-drawer";
 import NavLinks, { NavLinksView } from "./nav-links";
@@ -79,6 +80,12 @@ async function Account() {
           {t.header[key]}
         </LocaleLink>
       ))}
+      <AdminOnly>
+        <LocaleLink className="hdr-item" href={adminLink.href}>
+          <AccountIcon name={adminLink.key} />
+          {t.header[adminLink.key]}
+        </LocaleLink>
+      </AdminOnly>
       <form action={signOut}>
         <LocaleField />
         <button className="hdr-item">

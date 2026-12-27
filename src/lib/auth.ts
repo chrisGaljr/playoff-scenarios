@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { localePath } from "@/i18n/config";
 import { getLocale } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -44,5 +44,21 @@ export async function requireUser(returnTo: string): Promise<CurrentUser> {
     const locale = await getLocale();
     redirect(`${localePath(locale, "/login")}?next=${encodeURIComponent(localePath(locale, returnTo))}`);
   }
+  return user;
+}
+
+/** Whether the signed-in user is in the `admins` table. Any failure counts as no. Deduplicated per request. */
+export const isAdmin = cache(async (): Promise<boolean> => {
+  if (!(await getCurrentUser())) return false;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("is_admin");
+  if (error) console.error("Checking for admin access failed", error);
+  return data === true;
+});
+
+/** Like requireUser, but anyone signed in who isn't an admin gets the 404 page. */
+export async function requireAdmin(returnTo: string): Promise<CurrentUser> {
+  const user = await requireUser(returnTo);
+  if (!(await isAdmin())) notFound();
   return user;
 }
